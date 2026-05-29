@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>士林樂齡通 — 士林區銀髮樂齡課程查詢平台</title>
+<style>
+:root {
+  --primary: #2e7d5c;
+  --primary-dark: #1a4f39;
+  --primary-light: #e8f5ee;
+  --primary-mid: #4caf7d;
+  --accent: #f5a623;
+  --accent-light: #fff8ec;
+  --text: #2c2c2c;
+  --muted: #666;
+  --border: #e0e0e0;
+  --bg: #f7f9f8;
+  --white: #fff;
+  --red: #e53e3e;
+  --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  --radius: 12px;
+  --font-base: 18px;
+}
+.font-lg { --font-base: 22px; }
+.font-xl { --font-base: 26px; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'PingFang TC', '微軟正黑體', 'Noto Sans TC', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--font-base);
+  line-height: 1.7;
+  min-height: 100vh;
+}
+
+/* ===== NAV ===== */
+nav {
+  background: var(--white);
+  border-bottom: 3px solid var(--primary);
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+.nav-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: flex; align-items: center; gap: 0;
+  padding: 0 20px;
+  min-height: 64px;
+}
+.logo {
+  font-size: 22px; font-weight: 800;
+  color: var(--primary-dark);
+  text-decoration: none;
+  display: flex; align-items: center; gap: 8px;
+  margin-right: 32px; cursor: pointer;
+  flex-shrink: 0;
+}
+.logo span { color: var(--accent); }
+.nav-links {
+  display: flex; gap: 4px;
+  list-style: none; flex: 1;
+}
+.nav-links a {
+  text-decoration: none; color: var(--muted);
+  font-size: 15px; font-weight: 500;
+  padding: 8px 14px; border-radius: 8px;
+  cursor: pointer; white-space: nowrap;
+  transition: all 0.15s;
+}
+.nav-links a:hover, .nav-links a.active {
+  background: var(--primary-light);
+  color: var(--primary-dark);
+}
+.nav-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.font-btn {
+  background: var(--primary-light); border: 2px solid var(--primary);
+  color: var(--primary-dark); padding: 6px 12px;
+  border-radius: 8px; cursor: pointer; font-weight: 700;
+  font-size: 13px; transition: all 0.15s;
+}
+.font-btn:hover { background: var(--primary); color: white; }
+.saved-btn {
+  background: var(--accent); color: white;
+  border: none; padding: 8px 14px;
+  border-radius: 8px; cursor: pointer; font-weight: 700;
+  font-size: 14px; display: flex; align-items: center; gap: 6px;
+  transition: all 0.15s;
+}
+.saved-btn:hover { opacity: 0.85; }
+.saved-count {
+  background: white; color: var(--accent);
+  border-radius: 50%; width: 20px; height: 20px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 800;
+}
+
+/* ===== PAGES ===== */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ===== HERO ===== */
+.hero {
+  background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 60%, var(--primary-mid) 100%);
+  color: white; padding: 60px 20px 50px;
+  text-align: center; position: relative; overflow: hidden;
+}
+.hero::before {
+  content: '🌿';
+  position: absolute; font-size: 300px;
+  right: -60px; top: -80px; opacity: 0.06;
+  pointer-events: none;
+}
+.hero h1 { font-size: 2.2em; font-weight: 800; margin-bottom: 10px; }
+.hero h1 span { color: var(--accent); }
+.hero p { font-size: 1em; opacity: 0.85; margin-bottom: 32px; }
+.search-box {
+  max-width: 600px; margin: 0 auto;
+  display: flex; gap: 10px;
+  background: white; border-radius: 50px;
+  padding: 8px 8px 8px 20px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.15);
+}
+.search-box input {
+  flex: 1; border: none; outline: none;
+  font-size: 1em; color: var(--text);
+  background: transparent;
+}
+.search-box button {
+  background: var(--primary); color: white;
+  border: none; border-radius: 40px;
+  padding: 10px 24px; cursor: pointer;
+  font-size: 0.9em; font-weight: 700;
+  transition: background 0.15s;
+}
+.search-box button:hover { background: var(--primary-dark); }
+.hot-tags { margin-top: 16px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.hot-tag {
+  background: rgba(255,255,255,0.2); color: white;
+  border: 1px solid rgba(255,255,255,0.4);
+  padding: 4px 14px; border-radius: 20px;
+  font-size: 0.8em; cursor: pointer;
+  transition: all 0.15s;
+}
+.hot-tag:hover { background: rgba(255,255,255,0.35); }
+
+/* ===== SECTION ===== */
+.section { max-width: 1100px; margin: 0 auto; padding: 40px 20px; }
+.section-title {
+  font-size: 1.3em; font-weight: 700;
+  color: var(--primary-dark); margin-bottom: 20px;
+  display: flex; align-items: center; gap: 10px;
+}
+.section-title::after {
+  content: ''; flex: 1; height: 2px;
+  background: var(--primary-light);
+}
+.see-all {
+  font-size: 0.75em; color: var(--primary);
+  text-decoration: none; cursor: pointer; font-weight: 600;
+  white-space: nowrap; margin-left: 12px;
+  background: none; border: none;
+}
+.see-all:hover { text-decoration: underline; }
+
+/* ===== CATEGORIES ===== */
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+.cat-card {
+  background: var(--white); border-radius: var(--radius);
+  padding: 20px 14px; text-align: center;
+  cursor: pointer; transition: all 0.18s;
+  box-shadow: var(--shadow);
+  border: 2px solid transparent;
+}
+.cat-card:hover {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(46,125,92,0.15);
+}
+.cat-icon { font-size: 2.2em; margin-bottom: 8px; }
+.cat-name { font-size: 0.9em; font-weight: 700; color: var(--primary-dark); }
+.cat-count { font-size: 0.75em; color: var(--muted); margin-top: 4px; }
+
+/* ===== COURSE CARDS ===== */
+.course-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+.course-card {
+  background: var(--white); border-radius: var(--radius);
+  box-shadow: var(--shadow); overflow: hidden;
+  transition: all 0.18s; cursor: pointer;
+  border: 2px solid transparent;
+  display: flex; flex-direction: column;
+}
+.course-card:hover {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(46,125,92,0.15);
+}
+.course-card-header {
+  background: var(--primary-light);
+  padding: 14px 16px 10px;
+  display: flex; align-items: flex-start; justify-content: space-between;
+}
+.course-cat-badge {
+  font-size: 0.7em; font-weight: 700; padding: 3px 10px;
+  border-radius: 20px; background: var(--primary); color: white;
+}
+.save-icon {
+  font-size: 1.3em; cursor: pointer;
+  background: none; border: none; transition: transform 0.15s;
+}
+.save-icon:hover { transform: scale(1.2); }
+.course-card-body { padding: 14px 16px; flex: 1; }
+.course-name {
+  font-size: 1em; font-weight: 700;
+  color: var(--primary-dark); margin-bottom: 10px; line-height: 1.4;
+}
+.course-meta { font-size: 0.8em; color: var(--muted); }
+.course-meta div { margin-bottom: 5px; display: flex; align-items: flex-start; gap: 6px; }
+.course-meta .mi { flex-shrink: 0; }
+.course-card-footer {
+  padding: 10px 16px 14px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.fee-badge {
+  font-size: 0.8em; font-weight: 700;
+  padding: 4px 12px; border-radius: 20px;
+}
+.fee-free { background: #d4edda; color: #1a6b35; }
+.fee-paid { background: #fff3cd; color: #856404; }
+.detail-btn {
+  background: var(--primary); color: white;
+  border: none; border-radius: 8px;
+  padding: 8px 16px; cursor: pointer;
+  font-size: 0.8em; font-weight: 700;
+  transition: background 0.15s;
+}
+.detail-btn:hover { background: var(--primary-dark); }
+
+/* ===== FILTER BAR ===== */
+.filter-bar {
+  background: var(--white); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 18px 20px;
+  margin-bottom: 24px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+}
+.filter-group { display: flex; align-items: center; gap: 8px; }
+.filter-group label { font-size: 0.85em; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.filter-select {
+  border: 2px solid var(--border); border-radius: 8px;
+  padding: 8px 12px; font-size: 0.85em; background: white;
+  color: var(--text); cursor: pointer; outline: none;
+  transition: border-color 0.15s;
+}
+.filter-select:focus { border-color: var(--primary); }
+.filter-search {
+  flex: 1; min-width: 200px;
+  border: 2px solid var(--border); border-radius: 8px;
+  padding: 8px 14px; font-size: 0.85em;
+  outline: none; transition: border-color 0.15s;
+}
+.filter-search:focus { border-color: var(--primary); }
+.clear-btn {
+  background: none; border: 2px solid var(--border);
+  border-radius: 8px; padding: 8px 14px;
+  font-size: 0.85em; cursor: pointer; color: var(--muted);
+  transition: all 0.15s;
+}
+.clear-btn:hover { border-color: var(--red); color: var(--red); }
+.result-count { font-size: 0.85em; color: var(--muted); margin-left: auto; }
+
+/* ===== DETAIL PAGE ===== */
+.detail-container {
+  max-width: 760px; margin: 32px auto; padding: 0 20px;
+}
+.back-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: none; border: 2px solid var(--border);
+  border-radius: 8px; padding: 8px 16px;
+  cursor: pointer; font-size: 0.9em; color: var(--muted);
+  margin-bottom: 20px; transition: all 0.15s;
+}
+.back-btn:hover { border-color: var(--primary); color: var(--primary); }
+.detail-card {
+  background: var(--white); border-radius: var(--radius);
+  box-shadow: var(--shadow); overflow: hidden;
+}
+.detail-header {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  padding: 28px 28px 24px; color: white;
+}
+.detail-header .cat-badge {
+  display: inline-block; background: rgba(255,255,255,0.2);
+  border: 1px solid rgba(255,255,255,0.4);
+  padding: 3px 12px; border-radius: 20px; font-size: 0.8em;
+  margin-bottom: 12px;
+}
+.detail-header h2 {
+  font-size: 1.5em; font-weight: 800; margin-bottom: 6px;
+}
+.detail-header .org { opacity: 0.85; font-size: 0.9em; }
+.detail-body { padding: 28px; }
+.info-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 16px; margin-bottom: 24px;
+}
+.info-item {
+  background: var(--bg); border-radius: 10px;
+  padding: 14px 16px;
+}
+.info-item .info-label {
+  font-size: 0.75em; color: var(--muted); font-weight: 700;
+  margin-bottom: 4px; letter-spacing: 0.5px;
+}
+.info-item .info-value { font-size: 0.95em; font-weight: 600; color: var(--text); }
+.detail-desc { margin-bottom: 24px; }
+.detail-desc h3 { font-size: 1em; font-weight: 700; color: var(--primary-dark); margin-bottom: 8px; }
+.detail-desc p { font-size: 0.9em; color: var(--muted); line-height: 1.8; }
+.map-placeholder {
+  background: var(--primary-light); border-radius: 10px;
+  height: 140px; display: flex; align-items: center; justify-content: center;
+  color: var(--primary); font-size: 0.9em; font-weight: 600;
+  margin-bottom: 24px; border: 2px dashed var(--primary);
+}
+.action-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+.btn-call {
+  flex: 1; min-width: 140px;
+  background: var(--primary); color: white;
+  border: none; border-radius: 10px; padding: 14px;
+  font-size: 1em; font-weight: 700; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: background 0.15s; text-decoration: none;
+}
+.btn-call:hover { background: var(--primary-dark); }
+.btn-line {
+  flex: 1; min-width: 140px;
+  background: #00B900; color: white;
+  border: none; border-radius: 10px; padding: 14px;
+  font-size: 1em; font-weight: 700; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: opacity 0.15s;
+}
+.btn-line:hover { opacity: 0.85; }
+.btn-save-detail {
+  background: var(--accent-light); color: var(--accent);
+  border: 2px solid var(--accent); border-radius: 10px; padding: 14px 20px;
+  font-size: 1em; font-weight: 700; cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-save-detail.saved { background: var(--accent); color: white; }
+.btn-save-detail:hover { background: var(--accent); color: white; }
+
+/* ===== NEWS ===== */
+.news-list { display: flex; flex-direction: column; gap: 14px; }
+.news-item {
+  background: var(--white); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 18px 20px;
+  display: flex; gap: 16px; align-items: flex-start;
+  cursor: pointer; transition: all 0.15s; border: 2px solid transparent;
+}
+.news-item:hover { border-color: var(--primary); }
+.news-date {
+  background: var(--primary-light); color: var(--primary-dark);
+  border-radius: 8px; padding: 8px 12px;
+  text-align: center; font-weight: 700; font-size: 0.8em;
+  min-width: 56px; flex-shrink: 0;
+}
+.news-date .day { font-size: 1.5em; line-height: 1; }
+.news-content h3 { font-size: 1em; font-weight: 700; color: var(--primary-dark); margin-bottom: 4px; }
+.news-content p { font-size: 0.85em; color: var(--muted); }
+.news-tag {
+  display: inline-block; font-size: 0.7em; font-weight: 700;
+  padding: 2px 8px; border-radius: 10px; margin-right: 6px;
+}
+.tag-new { background: #d4edda; color: #1a6b35; }
+.tag-hot { background: #f8d7da; color: #721c24; }
+.tag-info { background: #cce5ff; color: #004085; }
+
+/* ===== ORG PAGE ===== */
+.org-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+.org-card {
+  background: var(--white); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 20px;
+  cursor: pointer; transition: all 0.18s;
+  border: 2px solid transparent; display: flex; gap: 16px;
+}
+.org-card:hover { border-color: var(--primary); transform: translateY(-1px); }
+.org-icon-box {
+  width: 52px; height: 52px; border-radius: 12px;
+  background: var(--primary-light); display: flex;
+  align-items: center; justify-content: center;
+  font-size: 1.6em; flex-shrink: 0;
+}
+.org-info h3 { font-size: 1em; font-weight: 700; color: var(--primary-dark); margin-bottom: 4px; }
+.org-info p { font-size: 0.8em; color: var(--muted); margin-bottom: 6px; }
+.org-type-tag {
+  font-size: 0.7em; font-weight: 700; padding: 2px 8px; border-radius: 10px;
+  background: var(--primary-light); color: var(--primary-dark);
+}
+
+/* ===== SAVED PAGE ===== */
+.empty-state {
+  text-align: center; padding: 60px 20px; color: var(--muted);
+}
+.empty-state .e-icon { font-size: 4em; margin-bottom: 16px; }
+.empty-state h3 { font-size: 1.1em; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+
+/* ===== ABOUT ===== */
+.about-card {
+  background: var(--white); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 32px;
+  margin-bottom: 20px;
+}
+.about-card h3 { font-size: 1.1em; font-weight: 700; color: var(--primary-dark); margin-bottom: 12px; }
+.about-card p { font-size: 0.9em; color: var(--muted); line-height: 1.8; margin-bottom: 10px; }
+.source-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.source-list li {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 0.85em; padding: 10px 14px;
+  background: var(--bg); border-radius: 8px;
+}
+.report-form { display: flex; flex-direction: column; gap: 12px; }
+.report-form input, .report-form textarea {
+  border: 2px solid var(--border); border-radius: 8px;
+  padding: 12px 14px; font-size: 0.9em; font-family: inherit;
+  outline: none; transition: border-color 0.15s;
+}
+.report-form input:focus, .report-form textarea:focus { border-color: var(--primary); }
+.report-form textarea { height: 100px; resize: vertical; }
+.submit-btn {
+  background: var(--primary); color: white;
+  border: none; border-radius: 8px; padding: 12px 24px;
+  font-size: 0.9em; font-weight: 700; cursor: pointer;
+  align-self: flex-start; transition: background 0.15s;
+}
+.submit-btn:hover { background: var(--primary-dark); }
+
+/* ===== FOOTER ===== */
+footer {
+  background: var(--primary-dark); color: rgba(255,255,255,0.7);
+  text-align: center; padding: 32px 20px;
+  font-size: 0.8em; margin-top: 40px;
+}
+footer strong { color: white; }
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--primary-dark); color: white;
+  padding: 12px 24px; border-radius: 40px;
+  font-size: 0.9em; font-weight: 600;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  transition: transform 0.3s ease; z-index: 999;
+  pointer-events: none;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ===== PAGE HEADER ===== */
+.page-header {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: white; padding: 36px 20px 28px; text-align: center;
+}
+.page-header h2 { font-size: 1.6em; font-weight: 800; margin-bottom: 6px; }
+.page-header p { opacity: 0.85; font-size: 0.9em; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .cat-grid { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .cat-card { padding: 14px 8px; }
+  .cat-icon { font-size: 1.8em; }
+  .cat-name { font-size: 0.75em; }
+  .cat-count { display: none; }
+  .course-grid { grid-template-columns: 1fr; }
+  .org-grid { grid-template-columns: 1fr; }
+  .info-grid { grid-template-columns: 1fr; }
+  .nav-links { display: none; }
+  .logo { margin-right: 0; }
+  .hero h1 { font-size: 1.6em; }
+  .filter-bar { flex-direction: column; align-items: stretch; }
+  .filter-group { flex-direction: column; align-items: flex-start; }
+  .result-count { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="logo" onclick="showPage('home')">🌿 士林<span>樂齡通</span></div>
+    <ul class="nav-links">
+      <li><a onclick="showPage('home')" id="nav-home" class="active">首頁</a></li>
+      <li><a onclick="showPage('courses')" id="nav-courses">課程查詢</a></li>
+      <li><a onclick="showPage('categories')" id="nav-categories">課程類別</a></li>
+      <li><a onclick="showPage('orgs')" id="nav-orgs">開課機構</a></li>
+      <li><a onclick="showPage('news')" id="nav-news">最新公告</a></li>
+      <li><a onclick="showPage('about')" id="nav-about">關於本站</a></li>
+    </ul>
+    <div class="nav-right">
+      <button class="font-btn" onclick="cycleFont()" title="切換字體大小">A+</button>
+      <button class="saved-btn" onclick="showPage('saved')">
+        ❤️ 我的收藏 <span class="saved-count" id="saved-count">0</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HOME PAGE ============ -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <h1>士林區<span>樂齡課程</span>查詢平台</h1>
+    <p>彙整士林區所有機關、團體、機構開設的 55 歲以上銀髮樂齡課程</p>
+    <div class="search-box">
+      <input type="text" id="hero-search" placeholder="搜尋課程、機構、關鍵字…" onkeydown="if(event.key==='Enter')doHeroSearch()">
+      <button onclick="doHeroSearch()">🔍 搜尋</button>
+    </div>
+    <div class="hot-tags">
+      <span class="hot-tag" onclick="quickSearch('瑜珈')">瑜珈</span>
+      <span class="hot-tag" onclick="quickSearch('水彩')">水彩</span>
+      <span class="hot-tag" onclick="quickSearch('手機')">手機課</span>
+      <span class="hot-tag" onclick="quickSearch('書法')">書法</span>
+      <span class="hot-tag" onclick="quickSearch('免費')">免費課程</span>
+      <span class="hot-tag" onclick="quickSearch('日文')">日文</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">📚 課程類別 <button class="see-all" onclick="showPage('categories')">查看全部 →</button></div>
+    <div class="cat-grid" id="home-cats"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">✨ 最新開課 <button class="see-all" onclick="showPage('courses')">查看全部 →</button></div>
+    <div class="course-grid" id="home-courses"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">📢 最新公告 <button class="see-all" onclick="showPage('news')">查看全部 →</button></div>
+    <div class="news-list" id="home-news"></div>
+  </div>
+
+  <div class="section" style="background:var(--primary-light);border-radius:var(--radius);padding:32px;">
+    <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+      <div style="font-size:3em;">💡</div>
+      <div>
+        <div style="font-size:1.1em;font-weight:800;color:var(--primary-dark);margin-bottom:6px;">關於士林樂齡通</div>
+        <div style="font-size:0.85em;color:var(--muted);line-height:1.8;">
+          本網站彙整台北市士林區各機關、團體、機構開設之樂齡課程，免費或付費課程均收錄。<br>
+          資料每季更新，如發現資訊有誤請協助<button onclick="showPage('about')" style="background:none;border:none;color:var(--primary);font-weight:700;cursor:pointer;font-size:inherit;">回報錯誤</button>，感謝您的協助！
+        </div>
+      </div>
+      <button onclick="showPage('about')" style="background:var(--primary);color:white;border:none;border-radius:10px;padding:12px 24px;font-size:0.9em;font-weight:700;cursor:pointer;margin-left:auto;">了解更多</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ COURSES PAGE ============ -->
+<div class="page" id="page-courses">
+  <div class="page-header">
+    <h2>🔍 課程查詢</h2>
+    <p>士林區所有樂齡課程，免費付費皆收錄</p>
+  </div>
+  <div class="section">
+    <div class="filter-bar">
+      <div class="filter-group">
+        <label>🔍</label>
+        <input class="filter-search" id="f-keyword" placeholder="搜尋課程名稱…" oninput="renderCourseList()">
+      </div>
+      <div class="filter-group">
+        <label>類別</label>
+        <select class="filter-select" id="f-cat" onchange="renderCourseList()">
+          <option value="">全部</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>費用</label>
+        <select class="filter-select" id="f-fee" onchange="renderCourseList()">
+          <option value="">全部</option>
+          <option value="free">免費</option>
+          <option value="paid">付費</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>時段</label>
+        <select class="filter-select" id="f-time" onchange="renderCourseList()">
+          <option value="">全部</option>
+          <option value="morning">上午</option>
+          <option value="afternoon">下午</option>
+          <option value="evening">晚上</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>機構類型</label>
+        <select class="filter-select" id="f-orgtype" onchange="renderCourseList()">
+          <option value="">全部</option>
+        </select>
+      </div>
+      <button class="clear-btn" onclick="clearFilters()">✕ 清除篩選</button>
+      <span class="result-count" id="result-count"></span>
+    </div>
+    <div class="course-grid" id="course-list"></div>
+  </div>
+</div>
+
+<!-- ============ CATEGORIES PAGE ============ -->
+<div class="page" id="page-categories">
+  <div class="page-header">
+    <h2>📚 課程類別</h2>
+    <p>選擇您感興趣的類別，探索相關課程</p>
+  </div>
+  <div class="section">
+    <div class="cat-grid" id="all-cats" style="grid-template-columns:repeat(4,1fr);margin-bottom:36px;"></div>
+    <div id="cat-filter-title" class="section-title" style="display:none;"></div>
+    <div class="course-grid" id="cat-course-list"></div>
+  </div>
+</div>
+
+<!-- ============ ORGS PAGE ============ -->
+<div class="page" id="page-orgs">
+  <div class="page-header">
+    <h2>🏛️ 開課機構</h2>
+    <p>士林區各合作開課機構一覽</p>
+  </div>
+  <div class="section">
+    <div class="org-grid" id="org-list"></div>
+  </div>
+</div>
+
+<!-- ============ NEWS PAGE ============ -->
+<div class="page" id="page-news">
+  <div class="page-header">
+    <h2>📢 最新公告</h2>
+    <p>各機構最新招生及活動資訊</p>
+  </div>
+  <div class="section">
+    <div class="news-list" id="news-list"></div>
+  </div>
+</div>
+
+<!-- ============ DETAIL PAGE ============ -->
+<div class="page" id="page-detail">
+  <div class="detail-container">
+    <button class="back-btn" id="detail-back-btn" onclick="goBack()">← 返回</button>
+    <div class="detail-card" id="detail-content"></div>
+  </div>
+</div>
+
+<!-- ============ SAVED PAGE ============ -->
+<div class="page" id="page-saved">
+  <div class="page-header">
+    <h2>❤️ 我的收藏</h2>
+    <p>您收藏的課程清單</p>
+  </div>
+  <div class="section">
+    <div class="course-grid" id="saved-list"></div>
+    <div class="empty-state" id="saved-empty" style="display:none;">
+      <div class="e-icon">📭</div>
+      <h3>還沒有收藏課程</h3>
+      <p>在課程卡片上點擊 ❤️ 即可加入收藏</p>
+      <button onclick="showPage('courses')" style="margin-top:16px;background:var(--primary);color:white;border:none;border-radius:10px;padding:12px 24px;font-size:0.9em;font-weight:700;cursor:pointer;">瀏覽課程</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ABOUT PAGE ============ -->
+<div class="page" id="page-about">
+  <div class="page-header">
+    <h2>💡 關於士林樂齡通</h2>
+    <p>讓每位長者都能輕鬆找到適合自己的學習課程</p>
+  </div>
+  <div class="section">
+    <div style="max-width:760px;margin:0 auto;">
+      <div class="about-card">
+        <h3>🌿 關於本站</h3>
+        <p>「士林樂齡通」是專為台北市士林區 55 歲以上銀髮族群設計的課程查詢平台。我們彙整士林區各機關、團體、機構開設的樂齡學習課程，包含免費與付費課程，讓長者或其家屬能在一個入口快速找到適合的學習機會。</p>
+        <p>本平台為純資訊查詢服務，課程報名請依各課程說明聯繫主辦機構。</p>
+      </div>
+      <div class="about-card">
+        <h3>🏛️ 資料來源機構</h3>
+        <ul class="source-list">
+          <li>🎓 教育部樂齡學習中心（葫蘆堵分館）</li>
+          <li>👴 台北市長青學苑（士林區各據點）</li>
+          <li>🏫 士林社區大學</li>
+          <li>🏘️ 士林區公所暨各里活動中心</li>
+          <li>🤝 士林老人服務中心</li>
+          <li>🏥 振興醫院、三軍總醫院（社區衛教）</li>
+          <li>⛪ 地區宗教及非營利團體</li>
+          <li>🏛️ 故宮博物院（樂齡專場）</li>
+        </ul>
+      </div>
+      <div class="about-card">
+        <h3>📅 資料更新頻率</h3>
+        <p>課程資料每季（3 個月）定期更新一次。每筆課程均標示「資料更新日期」供參考。如發現資訊有誤，請使用下方回報表單通知我們，我們將盡快確認並修正。</p>
+      </div>
+      <div class="about-card">
+        <h3>⚠️ 回報錯誤 / 建議課程</h3>
+        <div class="report-form">
+          <input type="text" placeholder="課程名稱（若有）">
+          <input type="text" placeholder="您的問題或建議">
+          <textarea placeholder="詳細說明（例如：正確的電話號碼、課程已停辦…）"></textarea>
+          <button class="submit-btn" onclick="submitReport()">📤 送出回報</button>
+        </div>
+      </div>
+      <div class="about-card">
+        <h3>📞 聯絡我們</h3>
+        <p>Email：shilinsenior@example.com</p>
+        <p>服務時間：週一至週五 09:00–17:00</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- FOOTER -->
+<footer>
+  <strong>士林樂齡通</strong> — 台北市士林區 55 歲以上銀髮樂齡課程查詢平台<br>
+  <span style="margin-top:6px;display:block;">資料僅供參考，報名請洽各開課機構 · 資料每季更新</span>
+</footer>
+
+<script>
+// ==================== DATA ====================
+const CATEGORIES = [
+  { id:'sport',   name:'運動體適能', icon:'🏃', desc:'有氧、瑜珈、太極、銀髮操、游泳' },
+  { id:'art',     name:'藝術創作',   icon:'🎨', desc:'水彩、書法、陶藝、攝影、插花' },
+  { id:'health',  name:'健康保健',   icon:'💊', desc:'慢性病管理、中醫、健康講座' },
+  { id:'digital', name:'數位科技',   icon:'📱', desc:'智慧手機、LINE、網路、防詐' },
+  { id:'lang',    name:'語言學習',   icon:'🌏', desc:'英文、日文、台語、手語' },
+  { id:'mind',    name:'心靈成長',   icon:'🧘', desc:'正念、靈修、志工培訓' },
+  { id:'craft',   name:'才藝手作',   icon:'✂️', desc:'烹飪、手工藝、編織、烘焙' },
+  { id:'culture', name:'文化探索',   icon:'🏛️', desc:'歷史、音樂、舞蹈、電影賞析' },
+];
+
+const ORG_TYPES = ['樂齡學習中心','長青學苑','社區大學','區公所/活動中心','長者服務機構','醫療機構','非營利團體','文化機構'];
+
+const ORGS = [
+  { id:1, name:'葫蘆堵分館樂齡學習中心', type:'樂齡學習中心', icon:'🎓', addr:'士林區延平北路六段', phone:'02-2858-xxxx', intro:'教育部認定之樂齡學習中心，提供多元免費課程' },
+  { id:2, name:'士林長青學苑',           type:'長青學苑',     icon:'👴', addr:'士林區中正路',       phone:'02-2883-xxxx', intro:'台北市社會局主辦，60歲以上免費參加' },
+  { id:3, name:'士林社區大學',           type:'社區大學',     icon:'🏫', addr:'士林區文林路',       phone:'02-2882-xxxx', intro:'多元化終身學習課程，部分開設樂齡優惠班' },
+  { id:4, name:'士林區公所活動中心',     type:'區公所/活動中心',icon:'🏘️',addr:'士林區中正路',      phone:'02-2883-xxxx', intro:'定期舉辦健康講座與才藝課程，多數免費' },
+  { id:5, name:'士林老人服務中心',       type:'長者服務機構', icon:'🤝', addr:'士林區大南路',       phone:'02-2880-xxxx', intro:'提供長者多元活動及健康促進課程' },
+  { id:6, name:'振興醫院社區衛教',       type:'醫療機構',     icon:'🏥', addr:'石牌路二段',         phone:'02-2826-xxxx', intro:'健康促進、慢性病管理等免費衛教課程' },
+  { id:7, name:'天主教士林堂',           type:'非營利團體',   icon:'⛪', addr:'士林區中山北路',     phone:'02-2881-xxxx', intro:'提供心靈課程及長者關懷活動' },
+  { id:8, name:'故宮博物院樂齡專場',     type:'文化機構',     icon:'🏛️', addr:'士林區至善路二段',  phone:'02-2881-xxxx', intro:'針對長者開設文化藝術欣賞課程' },
+];
+
+const COURSES = [
+  { id:1,  name:'銀髮瑜珈入門班',         cat:'sport',   orgId:3, fee:'paid',  price:'$2,000/期', time:'morning',   schedule:'每週三 10:00–12:00', location:'士林社大教室B棟', desc:'專為銀髮族設計的輕柔瑜珈課程，強化柔軟度與平衡感，適合初學者，無需任何基礎。課程包含呼吸練習、伸展及簡易體式。', updated:'2026-04' },
+  { id:2,  name:'太極拳基礎班',            cat:'sport',   orgId:2, fee:'free',  price:'免費',       time:'morning',   schedule:'每週二、四 09:00–10:30', location:'士林長青學苑活動室', desc:'傳統太極拳教學，增進身體協調性與免疫力，由資深教練帶領，適合各年齡層長者。', updated:'2026-04' },
+  { id:3,  name:'智慧手機應用課程',        cat:'digital', orgId:1, fee:'free',  price:'免費',       time:'morning',   schedule:'每週二 10:00–12:00', location:'葫蘆堵分館電腦教室', desc:'學習智慧手機基本操作、LINE 使用、視訊通話、網路購物安全及防詐騙技巧，小班教學一對一輔導。', updated:'2026-05' },
+  { id:4,  name:'水彩風景畫初級班',        cat:'art',     orgId:3, fee:'paid',  price:'$1,800/期', time:'afternoon', schedule:'每週五 14:00–16:00', location:'士林社大藝術教室', desc:'從基礎水彩技法開始，學習色彩調配、構圖概念，以台灣風景為主題，享受繪畫樂趣。', updated:'2026-04' },
+  { id:5,  name:'書法欣賞與練習',          cat:'art',     orgId:2, fee:'free',  price:'免費',       time:'morning',   schedule:'每週四 09:00–11:00', location:'士林長青學苑多功能廳', desc:'從楷書入門，學習基本筆法，感受中華文化之美，老師循序漸進指導，備有毛筆、墨汁等材料。', updated:'2026-03' },
+  { id:6,  name:'日文會話入門',            cat:'lang',    orgId:3, fee:'paid',  price:'$3,200/期', time:'morning',   schedule:'每週一 10:00–12:00', location:'士林社大語言教室', desc:'以生活情境為主軸，學習日常日文會話，適合完全沒有基礎的初學者，老師耐心教導。', updated:'2026-05' },
+  { id:7,  name:'慢性病自我管理課程',      cat:'health',  orgId:6, fee:'free',  price:'免費',       time:'afternoon', schedule:'每月第二、四週 週三 14:00–16:00', location:'振興醫院衛教室', desc:'由醫護人員主講，協助高血壓、糖尿病患者學習自我管理技巧，包含飲食控制、用藥安全及緊急處理。', updated:'2026-05' },
+  { id:8,  name:'手工皂製作課程',          cat:'craft',   orgId:4, fee:'free',  price:'免費',       time:'afternoon', schedule:'每週二 14:00–16:00', location:'士林區公所活動室', desc:'學習製作天然手工皂，了解皂化原理及各種精油功效，完成品可帶回家使用，材料費酌收。', updated:'2026-04' },
+  { id:9,  name:'正念冥想與身心放鬆',      cat:'mind',    orgId:7, fee:'free',  price:'免費',       time:'afternoon', schedule:'每週六 15:00–17:00', location:'士林堂多功能室', desc:'透過呼吸練習、冥想技巧幫助長者釋放壓力、改善睡眠品質，提升生活幸福感。', updated:'2026-04' },
+  { id:10, name:'故宮文物欣賞講座',        cat:'culture', orgId:8, fee:'free',  price:'免費',       time:'afternoon', schedule:'每月最後一個週日 14:00', location:'故宮博物院演講廳', desc:'由故宮研究員親自導覽解說，深入了解館藏文物背後的歷史故事，名額有限，需提前報名。', updated:'2026-05' },
+  { id:11, name:'烘焙甜點入門班',          cat:'craft',   orgId:3, fee:'paid',  price:'$2,500/期', time:'morning',   schedule:'每週六 09:30–12:00', location:'士林社大烹飪教室', desc:'從基礎糕點開始，學習蛋糕、餅乾製作技巧，每堂課可將成品帶回家與家人分享。', updated:'2026-03' },
+  { id:12, name:'民族舞蹈快樂學',          cat:'culture', orgId:2, fee:'free',  price:'免費',       time:'afternoon', schedule:'每週五 15:00–17:00', location:'士林長青學苑活動室', desc:'活潑歡樂的民族舞蹈課程，促進身體協調性與社交互動，不需舞蹈基礎，初學者歡迎參加。', updated:'2026-04' },
+  { id:13, name:'LINE 視訊與防詐騙',       cat:'digital', orgId:1, fee:'free',  price:'免費',       time:'morning',   schedule:'每週四 10:00–12:00', location:'葫蘆堵分館電腦教室', desc:'學習 LINE 視訊通話、群組使用，以及如何識別並防範各種網路詐騙手法，保護個人財產安全。', updated:'2026-05' },
+  { id:14, name:'英語日常會話班',          cat:'lang',    orgId:3, fee:'paid',  price:'$2,800/期', time:'evening',   schedule:'每週二、四 19:00–21:00', location:'士林社大語言教室', desc:'以生活常用英語為主，學習問路、購物、醫院就診等情境對話，採小班制教學。', updated:'2026-03' },
+  { id:15, name:'健康體適能運動班',        cat:'sport',   orgId:5, fee:'free',  price:'免費',       time:'morning',   schedule:'每週一、三、五 09:00–10:00', location:'士林老人服務中心', desc:'在體適能教練帶領下進行安全有效的健康運動，包含暖身、肌力訓練及緩和活動。', updated:'2026-05' },
+  { id:16, name:'插花藝術基礎課',          cat:'art',     orgId:4, fee:'paid',  price:'$1,200/次', time:'afternoon', schedule:'每月一次 週六 14:00–16:00', location:'士林區公所活動中心', desc:'學習台式與日式插花技巧，感受花卉之美，每次課程材料費已包含在費用內。', updated:'2026-04' },
+  { id:17, name:'台語俗諺與文化',          cat:'lang',    orgId:1, fee:'free',  price:'免費',       time:'afternoon', schedule:'每週三 14:00–15:30', location:'葫蘆堵分館', desc:'認識台語俗諺、諺語背後的文化意義，傳承在地語言文化，課程輕鬆活潑，老少皆宜。', updated:'2026-04' },
+  { id:18, name:'攝影入門與手機拍照',      cat:'art',     orgId:3, fee:'paid',  price:'$1,600/期', time:'afternoon', schedule:'每週六 14:00–16:00', location:'士林社大', desc:'學習手機與相機基本攝影技巧，構圖原則、光線運用，帶領學員外拍士林在地風景。', updated:'2026-03' },
+];
+
+const NEWS = [
+  { id:1,  date:'2026-05-25', month:'5月', day:'25', title:'【免費】智慧手機課程 6 月份招生開始', org:'葫蘆堵分館樂齡學習中心', content:'6月份智慧手機應用及LINE視訊防詐課程現正招生，名額有限，請盡速報名。', tag:'new' },
+  { id:2,  date:'2026-05-20', month:'5月', day:'20', title:'故宮樂齡文物欣賞講座 6 月場次開放報名', org:'故宮博物院', content:'6月29日（日）下午2點樂齡講座，主題「青花瓷的世界」，歡迎55歲以上長者報名參加。', tag:'hot' },
+  { id:3,  date:'2026-05-15', month:'5月', day:'15', title:'士林長青學苑暑期課程報名資訊', org:'士林長青學苑', content:'暑期課程包含書法、民族舞蹈、太極拳等，均免費開放60歲以上設籍士林區長者報名。', tag:'info' },
+  { id:4,  date:'2026-05-10', month:'5月', day:'10', title:'振興醫院慢性病自我管理課程 新增場次', org:'振興醫院社區衛教', content:'因報名踴躍，額外增開一場慢性病自我管理課程，歡迎有需要的長者把握機會報名參加。', tag:'new' },
+  { id:5,  date:'2026-05-05', month:'5月', day:'5',  title:'士林社大樂齡優惠班下半年招生說明', org:'士林社區大學', content:'士林社區大學下半年度課程招生，設有樂齡優惠方案，55歲以上享有學費8折優惠。', tag:'info' },
+  { id:6,  date:'2026-04-28', month:'4月', day:'28', title:'士林區公所手工皂製作課程即將開課', org:'士林區公所活動中心', content:'5月份手工皂製作課程已開放報名，材料費酌收，備有香皂模型及精油材料，歡迎參加。', tag:'info' },
+];
+
+// ==================== STATE ====================
+let saved = [];
+let currentCourse = null;
+let prevPage = 'home';
+let fontLevel = 0;
+const fontClasses = ['', 'font-lg', 'font-xl'];
+
+// ==================== INIT ====================
+function init() {
+  renderHomeCats();
+  renderHomeCourses();
+  renderHomeNews();
+  renderAllCats();
+  renderCourseList();
+  renderOrgList();
+  renderNewsList();
+  initFilters();
+}
+
+// ==================== NAV ====================
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  const nav = document.getElementById('nav-' + page);
+  if (nav) nav.classList.add('active');
+  prevPage = page;
+  window.scrollTo(0, 0);
+  if (page === 'saved') renderSaved();
+}
+
+function goBack() {
+  showPage(prevPage === 'detail' ? 'courses' : prevPage);
+}
+
+// ==================== FONT ====================
+function cycleFont() {
+  fontLevel = (fontLevel + 1) % 3;
+  document.body.className = fontClasses[fontLevel];
+  showToast(['標準字體', '大字體', '超大字體'][fontLevel] + ' ✓');
+}
+
+// ==================== TOAST ====================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ==================== SAVED ====================
+function toggleSave(courseId, e) {
+  if (e) e.stopPropagation();
+  const idx = saved.indexOf(courseId);
+  if (idx === -1) {
+    saved.push(courseId);
+    showToast('已加入收藏 ❤️');
+  } else {
+    saved.splice(idx, 1);
+    showToast('已移除收藏');
+  }
+  document.getElementById('saved-count').textContent = saved.length;
+  // Re-render icons
+  document.querySelectorAll(`.save-icon[data-id="${courseId}"]`).forEach(el => {
+    el.textContent = saved.includes(courseId) ? '❤️' : '🤍';
+  });
+  const detailSave = document.getElementById('detail-save-btn');
+  if (detailSave && parseInt(detailSave.dataset.id) === courseId) {
+    detailSave.textContent = saved.includes(courseId) ? '❤️ 已收藏' : '🤍 收藏';
+    detailSave.classList.toggle('saved', saved.includes(courseId));
+  }
+}
+
+function renderSaved() {
+  const list = document.getElementById('saved-list');
+  const empty = document.getElementById('saved-empty');
+  if (saved.length === 0) {
+    list.innerHTML = '';
+    empty.style.display = '';
+  } else {
+    empty.style.display = 'none';
+    const courses = COURSES.filter(c => saved.includes(c.id));
+    list.innerHTML = courses.map(c => courseCardHTML(c)).join('');
+  }
+}
+
+// ==================== HOME ====================
+function renderHomeCats() {
+  const counts = {};
+  COURSES.forEach(c => { counts[c.cat] = (counts[c.cat]||0)+1; });
+  document.getElementById('home-cats').innerHTML = CATEGORIES.map(cat => `
+    <div class="cat-card" onclick="filterByCategory('${cat.id}')">
+      <div class="cat-icon">${cat.icon}</div>
+      <div class="cat-name">${cat.name}</div>
+      <div class="cat-count">${counts[cat.id]||0} 門課程</div>
+    </div>
+  `).join('');
+}
+
+function renderHomeCourses() {
+  const recent = COURSES.slice(0, 6);
+  document.getElementById('home-courses').innerHTML = recent.map(c => courseCardHTML(c)).join('');
+}
+
+function renderHomeNews() {
+  document.getElementById('home-news').innerHTML = NEWS.slice(0, 3).map(n => newsItemHTML(n)).join('');
+}
+
+// ==================== COURSE CARD ====================
+function courseCardHTML(c) {
+  const cat = CATEGORIES.find(cat => cat.id === c.cat);
+  const org = ORGS.find(o => o.id === c.orgId);
+  const isSaved = saved.includes(c.id);
+  const timeLabel = { morning:'上午', afternoon:'下午', evening:'晚上' }[c.time];
+  return `
+    <div class="course-card" onclick="showDetail(${c.id})">
+      <div class="course-card-header">
+        <span class="course-cat-badge">${cat ? cat.icon + ' ' + cat.name : ''}</span>
+        <button class="save-icon" data-id="${c.id}" onclick="toggleSave(${c.id}, event)" title="收藏">${isSaved ? '❤️' : '🤍'}</button>
+      </div>
+      <div class="course-card-body">
+        <div class="course-name">${c.name}</div>
+        <div class="course-meta">
+          <div><span class="mi">🏢</span>${org ? org.name : ''}</div>
+          <div><span class="mi">📍</span>${c.location}</div>
+          <div><span class="mi">🕐</span>${c.schedule}（${timeLabel}）</div>
+        </div>
+      </div>
+      <div class="course-card-footer">
+        <span class="fee-badge ${c.fee === 'free' ? 'fee-free' : 'fee-paid'}">${c.fee === 'free' ? '✅ 免費' : '💰 ' + c.price}</span>
+        <button class="detail-btn" onclick="showDetail(${c.id});event.stopPropagation()">查看詳情</button>
+      </div>
+    </div>
+  `;
+}
+
+// ==================== COURSE LIST ====================
+function initFilters() {
+  const catSel = document.getElementById('f-cat');
+  CATEGORIES.forEach(cat => {
+    const o = document.createElement('option');
+    o.value = cat.id; o.textContent = cat.icon + ' ' + cat.name;
+    catSel.appendChild(o);
+  });
+  const typeSel = document.getElementById('f-orgtype');
+  ORG_TYPES.forEach(t => {
+    const o = document.createElement('option');
+    o.value = t; o.textContent = t;
+    typeSel.appendChild(o);
+  });
+}
+
+function renderCourseList() {
+  const keyword = (document.getElementById('f-keyword')?.value || '').trim().toLowerCase();
+  const cat = document.getElementById('f-cat')?.value || '';
+  const fee = document.getElementById('f-fee')?.value || '';
+  const time = document.getElementById('f-time')?.value || '';
+  const orgtype = document.getElementById('f-orgtype')?.value || '';
+
+  let results = COURSES.filter(c => {
+    const org = ORGS.find(o => o.id === c.orgId);
+    const catObj = CATEGORIES.find(ct => ct.id === c.cat);
+    if (keyword && !c.name.toLowerCase().includes(keyword) &&
+        !(org && org.name.toLowerCase().includes(keyword)) &&
+        !(catObj && catObj.name.toLowerCase().includes(keyword)) &&
+        !c.location.toLowerCase().includes(keyword) &&
+        !(c.fee === 'free' && '免費'.includes(keyword))) return false;
+    if (cat && c.cat !== cat) return false;
+    if (fee && c.fee !== fee) return false;
+    if (time && c.time !== time) return false;
+    if (orgtype && org && org.type !== orgtype) return false;
+    return true;
+  });
+
+  document.getElementById('result-count').textContent = `共 ${results.length} 門課程`;
+  const el = document.getElementById('course-list');
+  if (results.length === 0) {
+    el.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:48px;color:var(--muted);">
+      <div style="font-size:3em;margin-bottom:12px;">🔍</div>
+      <div style="font-size:1em;font-weight:700;margin-bottom:6px;">找不到符合的課程</div>
+      <div style="font-size:0.85em;">試試調整篩選條件</div>
+    </div>`;
+  } else {
+    el.innerHTML = results.map(c => courseCardHTML(c)).join('');
+  }
+}
+
+function clearFilters() {
+  document.getElementById('f-keyword').value = '';
+  document.getElementById('f-cat').value = '';
+  document.getElementById('f-fee').value = '';
+  document.getElementById('f-time').value = '';
+  document.getElementById('f-orgtype').value = '';
+  renderCourseList();
+}
+
+// ==================== SEARCH ====================
+function doHeroSearch() {
+  const q = document.getElementById('hero-search').value.trim();
+  showPage('courses');
+  document.getElementById('f-keyword').value = q;
+  renderCourseList();
+}
+
+function quickSearch(q) {
+  showPage('courses');
+  document.getElementById('f-keyword').value = q;
+  renderCourseList();
+}
+
+// ==================== CATEGORIES PAGE ====================
+function renderAllCats() {
+  const counts = {};
+  COURSES.forEach(c => { counts[c.cat] = (counts[c.cat]||0)+1; });
+  document.getElementById('all-cats').innerHTML = CATEGORIES.map(cat => `
+    <div class="cat-card" onclick="showCatCourses('${cat.id}')">
+      <div class="cat-icon">${cat.icon}</div>
+      <div class="cat-name">${cat.name}</div>
+      <div class="cat-count">${cat.desc}</div>
+      <div style="margin-top:8px;font-size:0.8em;font-weight:700;color:var(--primary);">${counts[cat.id]||0} 門課程</div>
+    </div>
+  `).join('');
+}
+
+function showCatCourses(catId) {
+  const cat = CATEGORIES.find(c => c.id === catId);
+  const courses = COURSES.filter(c => c.cat === catId);
+  const titleEl = document.getElementById('cat-filter-title');
+  titleEl.style.display = 'flex';
+  titleEl.innerHTML = `${cat.icon} ${cat.name} <span style="font-size:0.75em;font-weight:400;color:var(--muted);margin-left:8px;">${courses.length} 門課程</span>`;
+  document.getElementById('cat-course-list').innerHTML = courses.map(c => courseCardHTML(c)).join('');
+  document.getElementById('cat-filter-title').scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+function filterByCategory(catId) {
+  showPage('courses');
+  document.getElementById('f-cat').value = catId;
+  renderCourseList();
+}
+
+// ==================== DETAIL ====================
+function showDetail(courseId) {
+  const c = COURSES.find(c => c.id === courseId);
+  if (!c) return;
+  currentCourse = c;
+  const cat = CATEGORIES.find(ct => ct.id === c.cat);
+  const org = ORGS.find(o => o.id === c.orgId);
+  const isSaved = saved.includes(c.id);
+  const timeLabel = { morning:'上午', afternoon:'下午', evening:'晚上' }[c.time];
+
+  document.getElementById('detail-content').innerHTML = `
+    <div class="detail-header">
+      <div class="cat-badge">${cat ? cat.icon + ' ' + cat.name : ''}</div>
+      <h2>${c.name}</h2>
+      <div class="org">🏢 ${org ? org.name : ''}</div>
+    </div>
+    <div class="detail-body">
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-label">📍 上課地點</div>
+          <div class="info-value">${c.location}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">🕐 上課時間</div>
+          <div class="info-value">${c.schedule}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">☀️ 時段</div>
+          <div class="info-value">${timeLabel}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">💰 費用</div>
+          <div class="info-value" style="color:${c.fee==='free'?'#1a6b35':'#856404'};font-weight:800;">${c.fee==='free'?'✅ 免費':'💰 '+c.price}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">🏢 主辦機構</div>
+          <div class="info-value">${org ? org.name : ''}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">📞 聯絡電話</div>
+          <div class="info-value"><a href="tel:${org ? org.phone : ''}" style="color:var(--primary);font-weight:700;">${org ? org.phone : ''}</a></div>
+        </div>
+      </div>
+      <div class="detail-desc">
+        <h3>課程簡介</h3>
+        <p>${c.desc}</p>
+      </div>
+      <div class="map-placeholder">📍 ${c.location}<br><span style="font-size:0.85em;font-weight:400;">（地圖載入中）</span></div>
+      <div style="font-size:0.75em;color:var(--muted);margin-bottom:16px;">資料更新：${c.updated} ｜ 如有疑問請直接致電機構確認</div>
+      <div class="action-btns">
+        <a class="btn-call" href="tel:${org ? org.phone : ''}">📞 一鍵撥打報名</a>
+        <button class="btn-line" onclick="shareToLine(${c.id})">💬 分享至 LINE</button>
+        <button class="btn-save-detail ${isSaved ? 'saved' : ''}" id="detail-save-btn" data-id="${c.id}" onclick="toggleSave(${c.id}, event)">${isSaved ? '❤️ 已收藏' : '🤍 收藏'}</button>
+      </div>
+    </div>
+  `;
+  prevPage = prevPage === 'detail' ? 'courses' : prevPage;
+  const lastPage = prevPage;
+  document.getElementById('detail-back-btn').onclick = () => showPage(lastPage);
+  showPage('detail');
+}
+
+function shareToLine(courseId) {
+  const c = COURSES.find(c => c.id === courseId);
+  const msg = `【士林樂齡通】${c.name}\n📍 ${c.location}\n🕐 ${c.schedule}\n💰 ${c.fee === 'free' ? '免費' : c.price}\n\n更多樂齡課程請至士林樂齡通查詢 🌿`;
+  const url = `https://line.me/R/msg/text/?${encodeURIComponent(msg)}`;
+  window.open(url, '_blank');
+}
+
+// ==================== ORGS ====================
+function renderOrgList() {
+  document.getElementById('org-list').innerHTML = ORGS.map(org => {
+    const count = COURSES.filter(c => c.orgId === org.id).length;
+    return `
+      <div class="org-card" onclick="showOrgDetail(${org.id})">
+        <div class="org-icon-box">${org.icon}</div>
+        <div class="org-info">
+          <h3>${org.name}</h3>
+          <p>${org.intro}</p>
+          <span class="org-type-tag">${org.type}</span>
+          <span style="font-size:0.75em;color:var(--primary);font-weight:700;margin-left:8px;">${count} 門課程</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function showOrgDetail(orgId) {
+  const org = ORGS.find(o => o.id === orgId);
+  const courses = COURSES.filter(c => c.orgId === orgId);
+  document.getElementById('detail-content').innerHTML = `
+    <div class="detail-header">
+      <div class="cat-badge">🏛️ ${org.type}</div>
+      <h2>${org.icon} ${org.name}</h2>
+      <div class="org">${org.intro}</div>
+    </div>
+    <div class="detail-body">
+      <div class="info-grid">
+        <div class="info-item"><div class="info-label">📍 地址</div><div class="info-value">${org.addr}</div></div>
+        <div class="info-item"><div class="info-label">📞 電話</div><div class="info-value"><a href="tel:${org.phone}" style="color:var(--primary);font-weight:700;">${org.phone}</a></div></div>
+      </div>
+      <div class="detail-desc">
+        <h3>目前開設課程（${courses.length} 門）</h3>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        ${courses.map(c => {
+          const cat = CATEGORIES.find(ct => ct.id === c.cat);
+          return `<div style="background:var(--bg);border-radius:10px;padding:14px 16px;cursor:pointer;border:2px solid transparent;transition:all 0.15s;" onclick="showDetail(${c.id})" onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='transparent'">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-weight:700;font-size:0.95em;">${c.name}</span>
+              <span class="fee-badge ${c.fee==='free'?'fee-free':'fee-paid'}">${c.fee==='free'?'免費':c.price}</span>
+            </div>
+            <div style="font-size:0.8em;color:var(--muted);margin-top:6px;">🕐 ${c.schedule} ｜ 📍 ${c.location}</div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div style="margin-top:20px;">
+        <a class="btn-call" href="tel:${org.phone}">📞 聯絡機構</a>
+      </div>
+    </div>
+  `;
+  const lastPage = prevPage;
+  document.getElementById('detail-back-btn').onclick = () => showPage(lastPage === 'detail' ? 'orgs' : lastPage);
+  showPage('detail');
+}
+
+// ==================== NEWS ====================
+function newsItemHTML(n) {
+  const tagMap = { new:'tag-new', hot:'tag-hot', info:'tag-info' };
+  const tagLabel = { new:'最新', hot:'熱門', info:'公告' };
+  return `
+    <div class="news-item">
+      <div class="news-date"><div class="day">${n.day}</div><div>${n.month}</div></div>
+      <div class="news-content">
+        <h3><span class="news-tag ${tagMap[n.tag]}">${tagLabel[n.tag]}</span>${n.title}</h3>
+        <p>📌 ${n.org}</p>
+        <p style="margin-top:6px;">${n.content}</p>
+      </div>
+    </div>
+  `;
+}
+
+function renderNewsList() {
+  document.getElementById('news-list').innerHTML = NEWS.map(n => newsItemHTML(n)).join('');
+}
+
+// ==================== ABOUT ====================
+function submitReport() {
+  showToast('回報已送出，感謝您的協助！🙏');
+}
+
+// ==================== START ====================
+init();
+</script>
+</body>
+</html>
